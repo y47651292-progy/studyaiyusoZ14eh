@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>StudyAI Pro Max</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0f172a;
+color:#e2e8f0;
+text-align:center;
+}
+
+header{
+padding:15px;
+background:#111827;
+font-size:20px;
+font-weight:bold;
+}
+
+.container{
+max-width:600px;
+margin:20px auto;
+background:#1e293b;
+padding:20px;
+border-radius:12px;
+}
+
+select,button{
+width:90%;
+padding:10px;
+margin:5px;
+border-radius:8px;
+border:none;
+}
+
+button{
+background:#3b82f6;
+color:white;
+cursor:pointer;
+}
+
+.card{
+background:#334155;
+padding:10px;
+margin-top:10px;
+border-radius:10px;
+text-align:left;
+}
+
+.option{
+background:#475569;
+margin:5px;
+padding:8px;
+border-radius:6px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>📘 StudyAI PRO MAX</header>
+
+<div class="container">
+
+<h3>🏆 Puan: <span id="puan">0</span></h3>
+<h4>🎖 Seviye: <span id="level">Başlangıç</span></h4>
+
+<hr>
+
+<h3>📚 Sistem</h3>
+
+<select id="sinif" onchange="dersYukle()">
+<option value="">Sınıf Seç</option>
+<option value="8">8. Sınıf</option>
+<option value="9">9. Sınıf</option>
+</select>
+
+<select id="ders" onchange="konuYukle()">
+<option value="">Ders Seç</option>
+</select>
+
+<select id="konu" onchange="ozetGoster()">
+<option value="">Konu Seç</option>
+</select>
+
+<div id="ozet" class="card">Özet burada görünecek</div>
+
+<hr>
+
+<h3>❓ Quiz</h3>
+
+<p id="soru">Soru bekleniyor...</p>
+
+<div id="secenekler"></div>
+
+</div>
+
+<script>
+
+let puan=0;
+let dogruCevap="";
+
+let veri={
+"8":{
+"Matematik":{
+"Denklemler":{
+ozet:"Denklemler bilinmeyeni bulmak için kullanılır. Günlük hayatta hesaplama yaparken çok kullanılır.",
+soru:"2x=10 ise x kaçtır?",
+sec:["3","4","5","6"],
+dogru:"5"
+},
+"Oran":{
+ozet:"Oran iki değerin karşılaştırılmasıdır. Örneğin fiyat ve miktar ilişkisi.",
+soru:"2/4 sadeleşmiş hali nedir?",
+sec:["1/2","2/3","3/4","4/2"],
+dogru:"1/2"
+}
+}
+},
+"9":{
+"Matematik":{
+"Fonksiyon":{
+ozet:"Fonksiyon giriş-çıkış ilişkisidir. Her x değeri bir y üretir.",
+soru:"f(2)=? (f(x)=2x)",
+sec:["2","4","6","8"],
+dogru:"4"
+}
+},
+"Türkçe":{
+"Paragraf":{
+ozet:"Paragraf bir düşünceyi anlatan metin parçasıdır.",
+soru:"Paragrafın amacı nedir?",
+sec:["Hikaye","Düşünce anlatmak","Şiir yazmak","Liste yapmak"],
+dogru:"Düşünce anlatmak"
+}
+}
+};
+
+function dersYukle(){
+let s=document.getElementById("sinif").value;
+let ders=document.getElementById("ders");
+let konu=document.getElementById("konu");
+
+ders.innerHTML="<option>Ders Seç</option>";
+konu.innerHTML="<option>Konu Seç</option>";
+
+if(!s) return;
+
+Object.keys(veri[s]).forEach(d=>{
+ders.innerHTML+=`<option>${d}</option>`;
+});
+}
+
+function konuYukle(){
+let s=document.getElementById("sinif").value;
+let d=document.getElementById("ders").value;
+let konu=document.getElementById("konu");
+
+konu.innerHTML="<option>Konu Seç</option>";
+
+if(!s||!d) return;
+
+Object.keys(veri[s][d]).forEach(k=>{
+konu.innerHTML+=`<option>${k}</option>`;
+});
+}
+
+function ozetGoster(){
+let s=document.getElementById("sinif").value;
+let d=document.getElementById("ders").value;
+let k=document.getElementById("konu").value;
+
+if(!s||!d||!k) return;
+
+let data=veri[s][d][k];
+
+document.getElementById("ozet").innerHTML=
+`<h3>${k}</h3><p>${data.ozet}</p>`;
+
+document.getElementById("soru").innerText=data.soru;
+dogruCevap=data.dogru;
+
+let secenekler=document.getElementById("secenekler");
+secenekler.innerHTML="";
+
+data.sec.forEach(s=>{
+secenekler.innerHTML+=`<div class="option" onclick="cevap(this)">${s}</div>`;
+});
+}
+
+function cevap(el){
+let secilen=el.innerText;
+
+if(secilen==dogruCevap){
+puan+=10;
+alert("Doğru ✔");
+}else{
+puan-=5;
+alert("Yanlış ❌");
+}
+
+update();
+}
+
+function update(){
+document.getElementById("puan").innerText=puan;
+
+let level="Başlangıç";
+if(puan>30) level="Orta";
+if(puan>70) level="Uzman";
+
+document.getElementById("level").innerText=level;
+}
+
+update();
+
+</script>
+
+</body>
+</html>
